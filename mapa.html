@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Mapa de Seguridad</title>
+
+    <!-- CSS de Leaflet -->
+    <link 
+        rel="stylesheet" 
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+    />
+
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<!-- JS de Leaflet -->
+<script 
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script>
+
+// ------------------------------------------
+// 1) CREAR EL MAPA
+// ------------------------------------------
+var map = L.map('map').setView([25.4389, -100.995], 14);
+
+// Capa base
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+}).addTo(map);
+
+
+// ------------------------------------------
+// 2) MOSTRAR TU UBICACIÓN (PUNTO AZUL)
+// ------------------------------------------
+map.locate({ setView: true, maxZoom: 17 });
+
+function onLocationFound(e) {
+    var radius = e.accuracy;
+
+    // Marcador azul
+    L.marker(e.latlng, {
+        title: "Tu ubicación"
+    }).addTo(map);
+
+    // Circulito azul
+    L.circle(e.latlng, radius).addTo(map);
+}
+
+map.on('locationfound', onLocationFound);
+
+
+// ------------------------------------------
+// 3) AGREGAR PUNTOS CON CLIC (REPORTE)
+// ------------------------------------------
+function crearPopup(lat, lng) {
+    return `
+        <b>Nuevo reporte</b><br>
+        Coordenadas:<br>
+        Lat: ${lat}<br>
+        Lng: ${lng}<br><br>
+        <button onclick="alert('Reporte guardado (falta conectar base de datos)')">
+            Guardar reporte
+        </button>
+    `;
+}
+
+map.on("click", function(e) {
+    var lat = e.latlng.lat;
+    var lng = e.latlng.lng;
+
+    L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup(crearPopup(lat, lng))
+        .openPopup();
+});
+
+</script>
+
+</body>
+</html>
